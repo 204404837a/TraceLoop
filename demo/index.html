@@ -1,0 +1,160 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>TraceLoop · 离线回放</title><style>
+*{box-sizing:border-box}
+body{margin:0;background:#f2f5f3;color:#173c37;font:15px/1.68 system-ui,"Microsoft YaHei",sans-serif}
+main{max-width:1140px;margin:auto;padding:34px 24px}
+header,section{border-radius:18px;padding:28px 32px}
+header{background:radial-gradient(circle at top right,#296556,transparent 54%),#103e37;color:white}
+header b,header small{color:#c4f297}
+header p{color:#e0ede5;max-width:820px}
+small,footer{color:#506c67;font-size:13px}
+h1,h2,h3,p{margin:6px 0}
+h1{font-size:clamp(24px,3.4vw,38px);letter-spacing:-.03em}
+h2{font-size:22px}
+h3{font-size:17px;margin:24px 0 6px}
+small{display:block}
+nav,.columns{display:flex;gap:12px;flex-wrap:wrap}
+nav{margin:20px 0 14px}
+label,.case{flex:1 1 225px}
+label{border:1px solid #cadbd5;border-radius:13px;padding:14px 18px;background:white;cursor:pointer}
+label:hover{border-color:#0d7458}
+label b{font-size:16px}
+label small{margin-top:4px}
+input{position:absolute;clip-path:inset(50%);width:1px;height:1px}
+section{display:none;background:white;border:1px solid #dce7e0;overflow-wrap:anywhere}
+.title{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.title a{border-radius:9px;background:#0d644f;color:white;padding:9px 15px;text-decoration:none;white-space:nowrap}
+.title a:hover{text-decoration:underline}
+.scroller{overflow:auto;margin:14px 0}
+table{width:100%;border-collapse:collapse;text-align:left;font-size:14px;min-width:590px}
+th{background:#ecf4f0;font-size:13px}
+td,th{padding:11px 12px;border-bottom:1px solid #deebe4}
+td:nth-child(-n+4),th{white-space:nowrap;font-variant-numeric:tabular-nums}
+.ok,.bad{font-weight:650;color:#106d50}
+.bad{color:#954307}
+.note,.case{border-radius:12px;padding:14px 18px;background:#f3f7f5;font-size:14px}
+.note{border-left:4px solid #148569;margin:16px 0}
+.fail{background:#fff3e4;border-color:#b04b0c}
+.case{border:1px solid #dbe6e1;background:white}
+.case strong{display:block;margin:6px 0}
+.case p{font-size:13px}
+ol,ul{padding-left:21px;margin:8px 0}
+li{margin:4px 0}
+mark{color:#853814;background:#ffefcf}
+.okline{color:#0b604a;background:#daf4e5}
+summary{cursor:pointer;font-weight:600}
+details{border-top:1px solid #deebe4;padding-top:14px;margin-top:20px}
+code{font-size:12px}
+footer{margin:16px 0}
+@media(max-width:690px){main{padding:15px}header,section{padding:17px}nav{gap:7px}label{flex-basis:42%;padding:9px}label b{font-size:14px}.case{flex-basis:100%}}
+@media print{main{padding:0}nav,input{display:none}section{display:block;break-before:page}header{background:white;color:inherit}header p,header b,header small{color:inherit}.case{break-inside:avoid}.title a{display:none}}
+#tA:checked ~ #sA{display:block}#tA:checked ~ nav [for=tA]{border-color:#127151;background:#e0f5e9;box-shadow:inset 0 0 0 1px #127151}#tA:focus-visible ~ nav [for=tA]{outline:3px solid #1875ab}#tB:checked ~ #sB{display:block}#tB:checked ~ nav [for=tB]{border-color:#127151;background:#e0f5e9;box-shadow:inset 0 0 0 1px #127151}#tB:focus-visible ~ nav [for=tB]{outline:3px solid #1875ab}#tC:checked ~ #sC{display:block}#tC:checked ~ nav [for=tC]{border-color:#127151;background:#e0f5e9;box-shadow:inset 0 0 0 1px #127151}#tC:focus-visible ~ nav [for=tC]{outline:3px solid #1875ab}#tSTUCK:checked ~ #sSTUCK{display:block}#tSTUCK:checked ~ nav [for=tSTUCK]{border-color:#127151;background:#e0f5e9;box-shadow:inset 0 0 0 1px #127151}#tSTUCK:focus-visible ~ nav [for=tSTUCK]{outline:3px solid #1875ab}</style></head>
+    <body><main><header><b>TraceLoop　/　离线回放</b>
+    <h1>交了十条用例，为什么还要返工？</h1>
+    <p>巡查员在手机上手选乙市乙县后，迟到的默认响应可能把页面改回甲市甲县。
+    验收要检查 H5 是否被漏掉，还要确认测试步骤能真正触发这次覆盖。</p>
+    <small>选择下方场景回看本地模拟运行的真实记录。此页只读，无需启动服务。</small></header>
+    <input name="demo" type="radio" id="tA" checked><input name="demo" type="radio" id="tB"><input name="demo" type="radio" id="tC"><input name="demo" type="radio" id="tSTUCK"><nav aria-label="切换场景"><label for="tA"><b>A · 漏项与错序</b><small>3 轮 · 已交付</small></label><label for="tB"><b>B · 时序错误</b><small>2 轮 · 已交付</small></label><label for="tC"><b>C · 完整对照</b><small>1 轮 · 已交付</small></label><label for="tSTUCK"><b>STUCK · 返工无进展</b><small>3 轮 · 未完成</small></label></nav><section id="sA">
+    <div class="title"><div><small>TL-5267608CB594　·　SUCCEEDED</small>
+    <h2>A　漏项与错序</h2></div>
+    <a href="A.xlsx">打开正式版 XLSX ↗</a></div>
+    <p>先漏掉 H5，补上后又写反了动作顺序。连过两道检查，才能交付。</p>
+    <div class="scroller"><table>
+    <thead><tr><th>轮次</th><th>结构覆盖</th><th>有效覆盖</th><th>P0 有效</th><th>本轮审查记录</th></tr></thead>
+    <tbody><tr><td>第 1 轮</td><td class="bad">9 / 10</td><td class="bad">9 / 10</td><td class="bad">4 / 5</td><td><div><b>DUPLICATE</b>　O05 已关联 C05，C06 重复关联。</div><div><b>MISSING</b>　缺少 H5 用例，未覆盖 O06。</div></td></tr><tr><td>第 2 轮</td><td class="ok">10 / 10</td><td class="bad">9 / 10</td><td class="bad">4 / 5</td><td><div><b>STEP_ORDER</b>　第 2、3 步顺序错误。旧响应先于手选到达，无法验证迟到响应是否覆盖手选值。</div></td></tr><tr><td>第 3 轮</td><td class="ok">10 / 10</td><td class="ok">10 / 10</td><td class="ok">5 / 5</td><td>全量验收通过。</td></tr></tbody></table></div>
+    <small>结构覆盖检查用例关联及字段完整性。有效覆盖还核对操作顺序和断言。P0 是本次优先复核的高风险项。</small>
+    <div class="note "><b>已交付</b>　第 3 版通过设计验收，8 张工作表均已生成，已核对版本和条目。</div>
+    <h3>追踪第六条用例 C06</h3>
+    <p>必测项 O06 · D1 §3 · H5　迟到的默认响应不得覆盖手选区划</p>
+    <p><small>橙色标出与 O06 基准不符的动作，绿色标出通过验收的关键步骤。每次修改量由相邻两版逐条比对得出。</small></p>
+    <div class="columns"><div class="case"><small>第 1 轮 · 初稿</small>
+    <strong class="bad">C06 → O05 · PC</strong>
+    <b>PC · 迟到的默认响应不得覆盖手选区划</b><small>D1 §3</small>
+    <p>甲市甲县与乙市乙县均合法。可控制默认响应时机，能查看提交报文和详情。</p><ol><li><mark>进入PC新增页，挂起将返回甲市甲县的默认请求 A。</mark></li><li>手选乙市乙县，填写其余必要字段。</li><li>释放旧响应 A，等待页面处理完毕。</li><li>查看界面，点击保存并抓取提交报文。</li><li>按新记录标识重新查询详情。</li></ol>
+    <b>预期结果</b><ul><li>释放后界面仍显示乙市乙县。</li><li>提交报文中的市县编号对应乙市乙县。</li><li>保存后回查为乙市乙县。</li></ul></div><div class="case"><small>第 2 轮 · 修改 C06，另 9 条不变</small>
+    <strong class="bad">C06 → O06 · H5</strong>
+    <b>H5 · 迟到的默认响应不得覆盖手选区划</b><small>D1 §3</small>
+    <p>甲市甲县与乙市乙县均合法。可控制默认响应时机，能查看提交报文和详情。</p><ol><li>进入H5新增页，挂起将返回甲市甲县的默认请求 A。</li><li><mark>释放旧响应 A，等待页面处理完毕。</mark></li><li><mark>手选乙市乙县，填写其余必要字段。</mark></li><li>查看界面，点击保存并抓取提交报文。</li><li>按新记录标识重新查询详情。</li></ol>
+    <b>预期结果</b><ul><li>释放后界面仍显示乙市乙县。</li><li>提交报文中的市县编号对应乙市乙县。</li><li>保存后回查为乙市乙县。</li></ul></div><div class="case"><small>第 3 轮 · 修改 C06，另 9 条不变</small>
+    <strong class="ok">C06 → O06 · H5</strong>
+    <b>H5 · 迟到的默认响应不得覆盖手选区划</b><small>D1 §3</small>
+    <p>甲市甲县与乙市乙县均合法。可控制默认响应时机，能查看提交报文和详情。</p><ol><li>进入H5新增页，挂起将返回甲市甲县的默认请求 A。</li><li><mark class="okline">手选乙市乙县，填写其余必要字段。</mark></li><li><mark class="okline">释放旧响应 A，等待页面处理完毕。</mark></li><li>查看界面，点击保存并抓取提交报文。</li><li>按新记录标识重新查询详情。</li></ol>
+    <b>预期结果</b><ul><li>释放后界面仍显示乙市乙县。</li><li>提交报文中的市县编号对应乙市乙县。</li><li>保存后回查为乙市乙县。</li></ul></div></div>
+    <details><summary>控制器的全部运行记录（8 条）</summary>
+    <ol><li>已冻结 10 个必测项和待澄清范围，等待执行。</li><li>模拟执行者已生成 10 条用例。初稿已保存，开始独立验收。</li><li>第 1 轮 · 结构 9/10，有效 9/10，P0 4/5。O05 已关联 C05，C06 重复关联。 将只修订未通过项。</li><li>第 2 版修订了 C06，重新检查全部 10 条。</li><li>第 2 轮 · 结构 10/10，有效 9/10，P0 4/5。第 2、3 步顺序错误。旧响应先于手选到达，无法验证迟到响应是否覆盖手选值。 将只修订未通过项。</li><li>第 3 版修订了 C06，重新检查全部 10 条。</li><li>第 3 轮 · 结构 10/10，有效 10/10，P0 5/5。全量复验通过，准备核对工作簿。</li><li>第 3 版通过设计验收，8 张工作表均已生成，已核对版本和条目。</li></ol><small>范围摘要　<code>f212857ea205cbc71db700af5d0ff7c5f1b322a332254bb6493d9be3a2bc40b2</code></small></details>
+    </section><section id="sB">
+    <div class="title"><div><small>TL-1D1D298B3EAB　·　SUCCEEDED</small>
+    <h2>B　时序错误</h2></div>
+    <a href="B.xlsx">打开正式版 XLSX ↗</a></div>
+    <p>十个编号都能对上，但如果先释放旧响应，就复现不了迟到覆盖。</p>
+    <div class="scroller"><table>
+    <thead><tr><th>轮次</th><th>结构覆盖</th><th>有效覆盖</th><th>P0 有效</th><th>本轮审查记录</th></tr></thead>
+    <tbody><tr><td>第 1 轮</td><td class="ok">10 / 10</td><td class="bad">9 / 10</td><td class="bad">4 / 5</td><td><div><b>STEP_ORDER</b>　第 2、3 步顺序错误。旧响应先于手选到达，无法验证迟到响应是否覆盖手选值。</div></td></tr><tr><td>第 2 轮</td><td class="ok">10 / 10</td><td class="ok">10 / 10</td><td class="ok">5 / 5</td><td>全量验收通过。</td></tr></tbody></table></div>
+    <small>结构覆盖检查用例关联及字段完整性。有效覆盖还核对操作顺序和断言。P0 是本次优先复核的高风险项。</small>
+    <div class="note "><b>已交付</b>　第 2 版通过设计验收，8 张工作表均已生成，已核对版本和条目。</div>
+    <h3>追踪第六条用例 C06</h3>
+    <p>必测项 O06 · D1 §3 · H5　迟到的默认响应不得覆盖手选区划</p>
+    <p><small>橙色标出与 O06 基准不符的动作，绿色标出通过验收的关键步骤。每次修改量由相邻两版逐条比对得出。</small></p>
+    <div class="columns"><div class="case"><small>第 1 轮 · 初稿</small>
+    <strong class="bad">C06 → O06 · H5</strong>
+    <b>H5 · 迟到的默认响应不得覆盖手选区划</b><small>D1 §3</small>
+    <p>甲市甲县与乙市乙县均合法。可控制默认响应时机，能查看提交报文和详情。</p><ol><li>进入H5新增页，挂起将返回甲市甲县的默认请求 A。</li><li><mark>释放旧响应 A，等待页面处理完毕。</mark></li><li><mark>手选乙市乙县，填写其余必要字段。</mark></li><li>查看界面，点击保存并抓取提交报文。</li><li>按新记录标识重新查询详情。</li></ol>
+    <b>预期结果</b><ul><li>释放后界面仍显示乙市乙县。</li><li>提交报文中的市县编号对应乙市乙县。</li><li>保存后回查为乙市乙县。</li></ul></div><div class="case"><small>第 2 轮 · 修改 C06，另 9 条不变</small>
+    <strong class="ok">C06 → O06 · H5</strong>
+    <b>H5 · 迟到的默认响应不得覆盖手选区划</b><small>D1 §3</small>
+    <p>甲市甲县与乙市乙县均合法。可控制默认响应时机，能查看提交报文和详情。</p><ol><li>进入H5新增页，挂起将返回甲市甲县的默认请求 A。</li><li><mark class="okline">手选乙市乙县，填写其余必要字段。</mark></li><li><mark class="okline">释放旧响应 A，等待页面处理完毕。</mark></li><li>查看界面，点击保存并抓取提交报文。</li><li>按新记录标识重新查询详情。</li></ol>
+    <b>预期结果</b><ul><li>释放后界面仍显示乙市乙县。</li><li>提交报文中的市县编号对应乙市乙县。</li><li>保存后回查为乙市乙县。</li></ul></div></div>
+    <details><summary>控制器的全部运行记录（6 条）</summary>
+    <ol><li>已冻结 10 个必测项和待澄清范围，等待执行。</li><li>模拟执行者已生成 10 条用例。初稿已保存，开始独立验收。</li><li>第 1 轮 · 结构 10/10，有效 9/10，P0 4/5。第 2、3 步顺序错误。旧响应先于手选到达，无法验证迟到响应是否覆盖手选值。 将只修订未通过项。</li><li>第 2 版修订了 C06，重新检查全部 10 条。</li><li>第 2 轮 · 结构 10/10，有效 10/10，P0 5/5。全量复验通过，准备核对工作簿。</li><li>第 2 版通过设计验收，8 张工作表均已生成，已核对版本和条目。</li></ol><small>范围摘要　<code>f212857ea205cbc71db700af5d0ff7c5f1b322a332254bb6493d9be3a2bc40b2</code></small></details>
+    </section><section id="sC">
+    <div class="title"><div><small>TL-E108294C70DE　·　SUCCEEDED</small>
+    <h2>C　完整对照</h2></div>
+    <a href="C.xlsx">打开正式版 XLSX ↗</a></div>
+    <p>完整稿应该直接进入导出检查。额外生成一轮只会增加无效工作。</p>
+    <div class="scroller"><table>
+    <thead><tr><th>轮次</th><th>结构覆盖</th><th>有效覆盖</th><th>P0 有效</th><th>本轮审查记录</th></tr></thead>
+    <tbody><tr><td>第 1 轮</td><td class="ok">10 / 10</td><td class="ok">10 / 10</td><td class="ok">5 / 5</td><td>全量验收通过。</td></tr></tbody></table></div>
+    <small>结构覆盖检查用例关联及字段完整性。有效覆盖还核对操作顺序和断言。P0 是本次优先复核的高风险项。</small>
+    <div class="note "><b>已交付</b>　第 1 版通过设计验收，8 张工作表均已生成，已核对版本和条目。</div>
+    <h3>追踪第六条用例 C06</h3>
+    <p>必测项 O06 · D1 §3 · H5　迟到的默认响应不得覆盖手选区划</p>
+    <p><small>橙色标出与 O06 基准不符的动作，绿色标出通过验收的关键步骤。每次修改量由相邻两版逐条比对得出。</small></p>
+    <div class="columns"><div class="case"><small>第 1 轮 · 初稿</small>
+    <strong class="ok">C06 → O06 · H5</strong>
+    <b>H5 · 迟到的默认响应不得覆盖手选区划</b><small>D1 §3</small>
+    <p>甲市甲县与乙市乙县均合法。可控制默认响应时机，能查看提交报文和详情。</p><ol><li>进入H5新增页，挂起将返回甲市甲县的默认请求 A。</li><li><mark class="okline">手选乙市乙县，填写其余必要字段。</mark></li><li><mark class="okline">释放旧响应 A，等待页面处理完毕。</mark></li><li>查看界面，点击保存并抓取提交报文。</li><li>按新记录标识重新查询详情。</li></ol>
+    <b>预期结果</b><ul><li>释放后界面仍显示乙市乙县。</li><li>提交报文中的市县编号对应乙市乙县。</li><li>保存后回查为乙市乙县。</li></ul></div></div>
+    <details><summary>控制器的全部运行记录（4 条）</summary>
+    <ol><li>已冻结 10 个必测项和待澄清范围，等待执行。</li><li>模拟执行者已生成 10 条用例。初稿已保存，开始独立验收。</li><li>第 1 轮 · 结构 10/10，有效 10/10，P0 5/5。全量复验通过，准备核对工作簿。</li><li>第 1 版通过设计验收，8 张工作表均已生成，已核对版本和条目。</li></ol><small>范围摘要　<code>f212857ea205cbc71db700af5d0ff7c5f1b322a332254bb6493d9be3a2bc40b2</code></small></details>
+    </section><section id="sSTUCK">
+    <div class="title"><div><small>TL-E242999A344C　·　INCOMPLETE</small>
+    <h2>STUCK　返工无进展</h2></div>
+    <a href="STUCK-draft.xlsx">打开未通过草稿 XLSX ↗</a></div>
+    <p>修订者反复交回原稿。比较完整用例和审查结果，识别无进展并保留草稿。</p>
+    <div class="scroller"><table>
+    <thead><tr><th>轮次</th><th>结构覆盖</th><th>有效覆盖</th><th>P0 有效</th><th>本轮审查记录</th></tr></thead>
+    <tbody><tr><td>第 1 轮</td><td class="ok">10 / 10</td><td class="bad">9 / 10</td><td class="bad">4 / 5</td><td><div><b>STEP_ORDER</b>　第 2、3 步顺序错误。旧响应先于手选到达，无法验证迟到响应是否覆盖手选值。</div></td></tr><tr><td>第 2 轮</td><td class="ok">10 / 10</td><td class="bad">9 / 10</td><td class="bad">4 / 5</td><td><div><b>STEP_ORDER</b>　第 2、3 步顺序错误。旧响应先于手选到达，无法验证迟到响应是否覆盖手选值。</div></td></tr><tr><td>第 3 轮</td><td class="ok">10 / 10</td><td class="bad">9 / 10</td><td class="bad">4 / 5</td><td><div><b>STEP_ORDER</b>　第 2、3 步顺序错误。旧响应先于手选到达，无法验证迟到响应是否覆盖手选值。</div></td></tr></tbody></table></div>
+    <small>结构覆盖检查用例关联及字段完整性。有效覆盖还核对操作顺序和断言。P0 是本次优先复核的高风险项。</small>
+    <div class="note fail"><b>未完成</b>　第 3 轮 · 结构 10/10，有效 9/10，P0 4/5。连续两次修订无进展，需人工复核。 第 2、3 步顺序错误。旧响应先于手选到达，无法验证迟到响应是否覆盖手选值。</div>
+    <h3>追踪第六条用例 C06</h3>
+    <p>必测项 O06 · D1 §3 · H5　迟到的默认响应不得覆盖手选区划</p>
+    <p><small>橙色标出与 O06 基准不符的动作，绿色标出通过验收的关键步骤。每次修改量由相邻两版逐条比对得出。</small></p>
+    <div class="columns"><div class="case"><small>第 1 轮 · 初稿</small>
+    <strong class="bad">C06 → O06 · H5</strong>
+    <b>H5 · 迟到的默认响应不得覆盖手选区划</b><small>D1 §3</small>
+    <p>甲市甲县与乙市乙县均合法。可控制默认响应时机，能查看提交报文和详情。</p><ol><li>进入H5新增页，挂起将返回甲市甲县的默认请求 A。</li><li><mark>释放旧响应 A，等待页面处理完毕。</mark></li><li><mark>手选乙市乙县，填写其余必要字段。</mark></li><li>查看界面，点击保存并抓取提交报文。</li><li>按新记录标识重新查询详情。</li></ol>
+    <b>预期结果</b><ul><li>释放后界面仍显示乙市乙县。</li><li>提交报文中的市县编号对应乙市乙县。</li><li>保存后回查为乙市乙县。</li></ul></div><div class="case"><small>第 2 轮 · 10 条用例均未修改</small>
+    <strong class="bad">C06 → O06 · H5</strong>
+    <b>H5 · 迟到的默认响应不得覆盖手选区划</b><small>D1 §3</small>
+    <p>甲市甲县与乙市乙县均合法。可控制默认响应时机，能查看提交报文和详情。</p><ol><li>进入H5新增页，挂起将返回甲市甲县的默认请求 A。</li><li><mark>释放旧响应 A，等待页面处理完毕。</mark></li><li><mark>手选乙市乙县，填写其余必要字段。</mark></li><li>查看界面，点击保存并抓取提交报文。</li><li>按新记录标识重新查询详情。</li></ol>
+    <b>预期结果</b><ul><li>释放后界面仍显示乙市乙县。</li><li>提交报文中的市县编号对应乙市乙县。</li><li>保存后回查为乙市乙县。</li></ul></div><div class="case"><small>第 3 轮 · 10 条用例均未修改</small>
+    <strong class="bad">C06 → O06 · H5</strong>
+    <b>H5 · 迟到的默认响应不得覆盖手选区划</b><small>D1 §3</small>
+    <p>甲市甲县与乙市乙县均合法。可控制默认响应时机，能查看提交报文和详情。</p><ol><li>进入H5新增页，挂起将返回甲市甲县的默认请求 A。</li><li><mark>释放旧响应 A，等待页面处理完毕。</mark></li><li><mark>手选乙市乙县，填写其余必要字段。</mark></li><li>查看界面，点击保存并抓取提交报文。</li><li>按新记录标识重新查询详情。</li></ol>
+    <b>预期结果</b><ul><li>释放后界面仍显示乙市乙县。</li><li>提交报文中的市县编号对应乙市乙县。</li><li>保存后回查为乙市乙县。</li></ul></div></div>
+    <details><summary>控制器的全部运行记录（7 条）</summary>
+    <ol><li>已冻结 10 个必测项和待澄清范围，等待执行。</li><li>模拟执行者已生成 10 条用例。初稿已保存，开始独立验收。</li><li>第 1 轮 · 结构 10/10，有效 9/10，P0 4/5。第 2、3 步顺序错误。旧响应先于手选到达，无法验证迟到响应是否覆盖手选值。 将只修订未通过项。</li><li>第 2 版未产生内容变化，重新检查全部 10 条。</li><li>第 2 轮 · 结构 10/10，有效 9/10，P0 4/5。第 2、3 步顺序错误。旧响应先于手选到达，无法验证迟到响应是否覆盖手选值。 将只修订未通过项。</li><li>第 3 版未产生内容变化，重新检查全部 10 条。</li><li>第 3 轮 · 结构 10/10，有效 9/10，P0 4/5。连续两次修订无进展，需人工复核。 第 2、3 步顺序错误。旧响应先于手选到达，无法验证迟到响应是否覆盖手选值。</li></ol><small>范围摘要　<code>f212857ea205cbc71db700af5d0ff7c5f1b322a332254bb6493d9be3a2bc40b2</code></small></details>
+    </section>
+    <footer>固定模板与规则核验 · 未调用大模型，未执行真实业务系统测试。通过仅表示用例设计满足冻结范围。</footer>
+    </main></body></html>

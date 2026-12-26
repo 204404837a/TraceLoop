@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TraceLoop · 回归用例验收</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <script defer src="/static/app.js"></script>
+</head>
+<body>
+  <header class="bar">
+    <div class="wrap line">
+      <div class="brand">
+        <svg width="34" height="34" viewBox="0 0 36 36" aria-hidden="true">
+          <rect width="36" height="36" fill="currentColor" rx="10"/>
+          <path d="M8 17a10 10 0 0 1 17-6l2 2m0-5v5h-5M28 19a10 10 0 0 1-17 6l-2-2m5 0H9v5" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="m14 18 3 3 5-6" stroke="#c3f987" fill="none" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        TraceLoop<span>回归用例验收</span>
+      </div>
+      <span class="chip ok"><i></i> 离线模拟</span>
+    </div>
+  </header>
+  <noscript>请允许此页面运行 JavaScript 后再打开工作台。</noscript>
+  <div class="wrap">
+    <div id="network" role="alert" hidden></div>
+    <main>
+      <aside>
+        <section class="card panel">
+          <div class="line">
+            <h2>新建任务</h2>
+            <button type="button" class="text" id="scope" disabled>查看范围 ↗</button>
+          </div>
+          <form id="task">
+            <fieldset>
+              <legend>选择模拟场景</legend>
+              <label class="option">
+                <input type="radio" name="scenario" value="A" checked>
+                <span><b>A　漏测 H5</b><small>补齐后再发现时序问题</small></span>
+              </label>
+              <label class="option">
+                <input type="radio" name="scenario" value="B">
+                <span><b>B　操作顺序颠倒</b><small>十项齐全，关键动作写反</small></span>
+              </label>
+              <label class="option">
+                <input type="radio" name="scenario" value="C">
+                <span><b>C　完整对照</b><small>验证首轮通过后直接交付</small></span>
+              </label>
+              <label class="option">
+                <input type="radio" name="scenario" value="STUCK">
+                <span><b>返工无进展</b><small>反复交回原稿，观察何时停机</small></span>
+              </label>
+            </fieldset>
+            <button type="button" class="text" id="upload" disabled>导入候选稿 JSON ↗</button>
+            <label class="line control">
+              <span>轮次上限 <small>含初稿</small></span>
+              <select name="max_rounds" aria-label="轮次上限">
+                <option value="1">1 轮</option><option value="2">2 轮</option><option value="3" selected>3 轮</option>
+                <option value="4">4 轮</option><option value="5">5 轮</option><option value="6">6 轮</option>
+              </select>
+            </label>
+            <label class="line control">
+              缺项或出错时自动返工
+              <input class="toggle" name="auto_repair" type="checkbox" checked>
+            </label>
+            <button id="start" class="primary" disabled>确认范围并运行　→</button>
+            <div id="error" role="alert" hidden></div>
+          </form>
+        </section>
+        <section class="card history">
+          <div class="line">
+            <h2>最近任务</h2>
+            <button class="text" id="preview">返回预览</button>
+          </div>
+          <div id="past"></div>
+        </section>
+      </aside>
+      <article id="result" aria-label="验收工作台"></article>
+    </main>
+    <footer>本机运行 · 使用固定模板生成与规则核验，未连接大模型。验收仅评估用例设计，不执行真实系统测试。</footer>
+  </div>
+  <dialog id="dialog" aria-labelledby="dialog-title">
+    <div class="line"><h2 id="dialog-title">验收范围</h2><button class="outline" id="close">关闭</button></div>
+    <div id="dialog-body"></div>
+  </dialog>
+  <div class="sr" aria-live="polite" id="announce"></div>
+</body>
+</html>
