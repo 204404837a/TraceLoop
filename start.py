@@ -4,27 +4,43 @@ import socket
 import threading
 import time
 import webbrowser
+from pathlib import Path
+
+from startup import HOST
 
 
 def main():
     parser = argparse.ArgumentParser(description="TraceLoop local demo")
     parser.add_argument("--port", default=8765, type=int)
     parser.add_argument("--no-browser", action="store_true")
-    parser.add_argument("--check", action="store_true", help="Verify local imports without starting a service")
+    parser.add_argument("--startup-project", type=Path, help="One trusted local Spring Boot Maven project")
+    parser.add_argument("--check", action="store_true", help="Check imports and any selected local POM")
     args = parser.parse_args()
     try:
         import uvicorn
-        from app import app
+        from app import create_app
+        from startup import build
     except ImportError as exc:
         print(f"Missing dependency: {exc}")
         print("See README.md for setup. Nothing has been installed.")
         return 1
+    project = args.startup_project
+    if project:
+        project = project.absolute()
+        if project.drive.startswith("\\\\") or str(project).startswith("//"):
+            parser.error("Only a local project directory is supported.")
+        try:
+            metadata = build.inspect_project(project)
+        except build.BuildIssue as exc:
+            parser.error(str(exc))
+        print(f"Startup project: {metadata['module']}. Building requires confirmation in the workbench.")
     if args.check:
         print("TraceLoop dependencies OK")
         return 0
     if not 1 <= args.port <= 65535:
         parser.error("invalid port")
-    host = "127.0.0.1"
+    host = HOST
+    app = create_app(startup_project=project)
     with socket.socket() as sock:
         try:
             sock.bind((host, args.port))
@@ -33,6 +49,8 @@ def main():
             sock.bind((host, 0))
         port = sock.getsockname()[1]
         url = f"http://{host}:{port}/"
+        if project:
+            url += "startup"
         server = uvicorn.Server(uvicorn.Config(app, host=host, port=port, access_log=False,
                                                proxy_headers=False, log_level="warning"))
         print(f"TraceLoop offline   {url}", flush=True)
@@ -53,4 +71,3 @@ def main():
 
 if __name__ == "__main__":
     raise SystemExit(main())
-

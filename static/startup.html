@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>TraceLoop · 本地启动助手</title>
+  <link rel="stylesheet" href="/static/startup.css">
+  <script defer src="/static/startup.js"></script>
+</head>
+<body>
+  <header>
+    <div class="wrap top">
+      <div class="brand">
+        <svg width="34" height="34" viewBox="0 0 36 36" aria-hidden="true">
+          <rect width="36" height="36" fill="currentColor" rx="10"/>
+          <path d="M8 17a10 10 0 0 1 17-6l2 2m0-5v5h-5M28 19a10 10 0 0 1-17 6l-2-2m5 0H9v5" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="m14 18 3 3 5-6" stroke="#75f3d9" fill="none" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        TraceLoop
+      </div>
+      <nav>
+        <a href="/">回归工作台</a>
+        <a href="/startup" aria-current="page">启动助手</a>
+      </nav>
+      <span id="linkState" role="status">连接中</span>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="intro">
+      <div>
+        <h1>本地启动助手</h1>
+        <p>跟踪新进程、核对端口归属，验证本次启动的服务能否访问。</p>
+      </div>
+      <small id="model"></small>
+    </div>
+    <noscript>请启用 JavaScript 以查看本机运行状态。</noscript>
+    <p id="offline" class="notice" role="alert" hidden></p>
+    <div class="desk">
+      <form id="settings" class="card">
+        <h2>启动设置</h2>
+        <fieldset id="inputs" disabled>
+          <legend class="sr">选择运行方式和端口</legend>
+          <div class="choices">
+            <label><input type="radio" name="kind" value="demo" checked><span>内置演示</span></label>
+            <label><input type="radio" name="kind" value="project"><span>我的项目</span></label>
+          </div>
+          <div id="demoInfo" class="guidance">
+            <strong>体验端口冲突</strong>
+            <p>用两个本机 HTTP 子进程模拟新旧服务，检查助手能否识别旧服务的 200 响应。无需 JDK，不运行 Spring Boot。</p>
+          </div>
+          <div id="projectInfo" class="guidance" hidden>
+            <div id="missing" hidden>
+              <strong>尚未指定受信项目</strong>
+              <p>在 TraceLoop 目录用以下命令启动随附订单样例，或将路径替换为受信项目目录。</p>
+              <code>python start.py --startup-project "examples/orders-api"</code>
+            </div>
+            <div id="authorized" hidden>
+              <strong id="projectName"></strong>
+              <p>本机会执行 Maven 构建和项目代码，未使用沙箱。助手不会主动上传源码，但项目自身可能连接数据库等依赖或修改数据。</p>
+              <label class="consent"><input id="trust" type="checkbox" autocomplete="off">我信任此项目，已核对本地配置并允许执行。</label>
+            </div>
+          </div>
+          <div class="row"><label for="port">首选端口</label><input id="port" type="number" value="8080" min="1024" max="65535" required inputmode="numeric"></div>
+          <label class="row"><span>占用时自动换端口</span><input id="alternate" type="checkbox" checked></label>
+        </fieldset>
+        <button class="primary" type="submit" id="start" disabled>
+          <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M3 2q0-1.5 1.4-.8l10 6q1 .8 0 1.6l-10 6Q3 15.5 3 14Z"/></svg>
+          <span id="actionName">运行演示</span>
+        </button>
+        <button id="stop" type="button" hidden>停止本次服务</button>
+        <p id="actionError" class="notice" role="alert" hidden></p>
+      </form>
+      <section class="monitor" aria-labelledby="stage">
+        <svg class="motif" viewBox="0 0 220 138" aria-hidden="true" fill="none" stroke-linejoin="round" stroke-linecap="round">
+          <g stroke="#90b2ed" opacity=".47" stroke-dasharray="3 5">
+            <path d="m4 69 66-38M16 103l65-38m-7 61 137-77M58 9l145 85M11 38l162 94"/>
+          </g>
+          <g fill="#323f74" stroke="#9eaee8" stroke-width="1.6">
+            <path d="m56 81 62-33 60 33v18l-60 33-62-33Z"/>
+            <path d="m56 81 62 33 60-33-60-33Z" fill="#435894"/>
+            <path d="M118 114v18M69 95l18 10"/>
+            <path d="m56 41 62-33 60 33v18l-60 33-62-33Z"/>
+            <path d="m56 41 62 33 60-33-60-33Z" fill="#465e9b"/>
+            <path d="M118 74v18M69 55l18 10"/>
+          </g>
+          <g fill="#7ff4d9">
+            <circle cx="165" cy="56" r="3"/><circle cx="155" cy="61" r="3"/>
+            <circle cx="165" cy="96" r="3"/><circle cx="155" cy="101" r="3"/>
+          </g>
+          <path stroke="#7ff4d9" stroke-width="2.7" d="m94 50 14-8 11 4-9-12 14 5 16-9"/>
+        </svg>
+        <div class="summary" role="status">
+          <div class="flags">
+            <span id="state" class="badge">未启动</span>
+            <span id="target"></span>
+          </div>
+          <h2 id="stage">等待启动</h2>
+          <p id="message">先运行一次演示，观察系统如何选出新服务的地址。</p>
+        </div>
+        <a id="service" target="_blank" rel="noopener noreferrer" hidden></a>
+        <dl class="stats">
+          <div><dt>进程 PID</dt><dd id="pid">—</dd></div>
+          <div><dt>实际端口</dt><dd id="boundPort">—</dd></div>
+          <div><dt>通过采样</dt><dd id="samples">—</dd></div>
+        </dl>
+      </section>
+      <section class="card checks">
+        <div class="sectionTitle">
+          <h2>启动验收</h2>
+          <span id="score">等待检查</span>
+        </div>
+        <ol id="checks"></ol>
+      </section>
+      <section class="card log">
+        <div class="sectionTitle">
+          <h2>诊断记录</h2>
+          <button id="download" type="button" disabled>
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M8 1v9m-4-4 4 4 4-4M2 10v4h12v-4"/>
+            </svg>导出 JSON
+          </button>
+        </div>
+        <p id="empty">启动后，这里会按时间记录检查结果和处理动作。</p>
+        <ol id="events" aria-label="运行事件" tabindex="0" hidden></ol>
+      </section>
+    </div>
+    <footer>诊断时间为北京时间。验收仅覆盖当前检查项，业务功能和外部依赖需要单独验证。</footer>
+  </main>
+</body>
+</html>
